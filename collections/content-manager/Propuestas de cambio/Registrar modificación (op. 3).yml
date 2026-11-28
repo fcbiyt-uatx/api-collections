@@ -1,0 +1,48 @@
+info:
+  name: Registrar modificación (op. 3)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/change-requests/{{changeRequestId}}/modifications"
+  headers:
+    - name: Idempotency-Key
+      value: "{{iterationId}}"
+  body:
+    type: multipart-form
+    data:
+      - name: originals
+        type: file
+        value: []
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (String(bru.getCollectionVar("reuseIterationId")) !== "true" || !bru.getVar("iterationId")) {
+            bru.setVar("iterationId", bru.interpolate("{{$guid}}"));
+        }
+    - type: after-response
+      code: |-
+        test("201 Creado", () => expect(res.getStatus()).to.equal(201));
+        if (res.getStatus() === 201) {
+            const body = res.getBody();
+            test("Trae la nueva modificación", () => expect(body.modificationId).to.match(/^[0-9a-f]{40}$/));
+            bru.setVar("modificationId", body.modificationId);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Registra una carga nueva en la propuesta. Reemplaza el documento completo: si el nombre del archivo cambia, el original y el `.mdx` anteriores se borran de la propuesta.
+
+  Elige tu archivo en la pestaña Body (campo originals): un .docx suelto o el .zip de un proyecto LaTeX.
+
+  Cada envío genera una `Idempotency-Key` nueva (`iterationId`). Pon la variable `reuseIterationId` en `true` para repetir la misma clave y ver que devuelve la respuesta original.

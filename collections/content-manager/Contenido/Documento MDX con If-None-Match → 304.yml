@@ -1,0 +1,26 @@
+info:
+  name: Documento MDX con If-None-Match → 304
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/modifications/{{modificationId}}/document"
+  headers:
+    - name: If-None-Match
+      value: '"{{modificationId}}"'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: test("304 No modificado", () => expect(res.getStatus()).to.equal(304));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "Igual que la anterior pero enviando `If-None-Match` con el ETag: responde 304 sin cuerpo (y sin consultar a GitLab)."

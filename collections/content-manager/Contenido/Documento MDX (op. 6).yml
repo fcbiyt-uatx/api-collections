@@ -1,0 +1,34 @@
+info:
+  name: Documento MDX (op. 6)
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/modifications/{{modificationId}}/document"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("200", () => expect(res.getStatus()).to.equal(200));
+        test("Es text/markdown", () => expect(res.getHeader("Content-Type")).to.include("text/markdown"));
+        test("Caché inmutable y ETag", () => {
+            expect(res.getHeader("Cache-Control")).to.include("immutable");
+            expect(res.getHeader("ETag")).to.include(bru.getVar("modificationId"));
+        });
+        const media = String(res.getBody()).match(/\.\/media\/([0-9a-f]{16}\.[a-z0-9]+)/);
+        if (media) { bru.setVar("mediaName", media[1]); }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  El MDX de una modificación (la baseline, la última carga de una propuesta o cualquiera del historial), como `text/markdown`. Trae `ETag` (el id de la modificación), `Cache-Control: immutable` y `Content-Location` con la ruta del documento.
+
+  La prueba guarda en `mediaName` la primera imagen que referencia, para usarla en la petición «Imagen».

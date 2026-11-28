@@ -1,0 +1,38 @@
+info:
+  name: Convertir y validar MDX (mdx)
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/internal/convert?output=mdx"
+  params:
+    - name: output
+      value: mdx
+      type: query
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value: []
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("200", () => expect(res.getStatus()).to.equal(200));
+        test("Informa la conformidad", () => expect(res.getHeader("X-Mdx-Conformance")).to.be.oneOf(["CONFORME", "NO_CONFORME", "NO_DISPONIBLE"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Convierte un `.docx` o el `.zip` de un proyecto LaTeX y devuelve el MDX como texto plano, sin tocar GitLab ni la base de datos. El procesador lo valida con el validador de conformidad de M1: el resultado va en las cabeceras `X-Mdx-Conformance` (`CONFORME`, `NO_CONFORME` o `NO_DISPONIBLE`) y `X-Mdx-Errors`. La validación es informativa: nunca impide devolver el MDX.
+
+  Es una utilidad de depuración; no forma parte del contrato.

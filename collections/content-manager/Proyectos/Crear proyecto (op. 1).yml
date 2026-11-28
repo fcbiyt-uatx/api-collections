@@ -1,0 +1,56 @@
+info:
+  name: Crear proyecto (op. 1)
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/projects"
+  headers:
+    - name: Idempotency-Key
+      value: "{{projectId}}"
+  body:
+    type: multipart-form
+    data:
+      - name: projectId
+        type: text
+        value: "{{projectId}}"
+      - name: originals
+        type: file
+        value: []
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("projectId")) {
+            bru.setVar("projectId", bru.interpolate("{{$guid}}"));
+        }
+    - type: after-response
+      code: |-
+        test("201 Creado", () => expect(res.getStatus()).to.equal(201));
+        if (res.getStatus() === 201) {
+            const body = res.getBody();
+            test("Trae la modificación inicial", () => {
+                expect(body.projectId).to.eql(bru.getVar("projectId"));
+                expect(body.modification.modificationId).to.match(/^[0-9a-f]{40}$/);
+                expect(body.modification.document.path).to.be.a("string");
+            });
+            bru.setVar("modificationId", body.modification.modificationId);
+            bru.setVar("baselineModificationId", body.modification.modificationId);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Convierte la plantilla (un `.docx` suelto o el `.zip` de un proyecto LaTeX), crea el repositorio en GitLab y guarda la modificación inicial, que es la baseline.
+
+  Elige tu archivo en la pestaña Body (campo originals): un .docx suelto o el .zip de un proyecto LaTeX.
+
+  La `Idempotency-Key` es el `projectId`: enviar la petición otra vez devuelve la misma respuesta sin crear nada. Un `projectId` que ya existe con otra clave da 409 `PROJECT_EXISTS`.

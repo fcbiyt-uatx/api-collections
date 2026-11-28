@@ -1,0 +1,28 @@
+info:
+  name: Procesador directo (normalize-document)
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{processorUrl}}/normalize-document/?validate=true"
+  params:
+    - name: validate
+      value: "true"
+      type: query
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value: []
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Llama al procesador sin pasar por el backend. Con `validate=true` agrega `validation`. Devuelve el MDX, las imágenes en base64 y los avisos.

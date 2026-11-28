@@ -1,0 +1,23 @@
+info:
+  name: Nuevo changeRequestId
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/health"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setVar("changeRequestId", bru.interpolate("{{$guid}}"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Genera un `changeRequestId` nuevo para abrir otra propuesta en el mismo proyecto (después de consolidar o descartar la anterior).

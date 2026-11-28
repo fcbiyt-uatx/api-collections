@@ -1,0 +1,23 @@
+info:
+  name: Descartar propuesta (op. 5)
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/change-requests/{{changeRequestId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: test("204 Sin contenido o 409 si ya estaba consolidada", () => expect([204, 409]).to.include(res.getStatus()));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "Descarta la propuesta: cierra su solicitud de fusión, borra la rama y sus modificaciones dejan de existir (responden 404). Repetir la llamada devuelve 204. Una propuesta ya consolidada no se puede descartar (409 `CHANGE_REQUEST_CONSOLIDATED`)."

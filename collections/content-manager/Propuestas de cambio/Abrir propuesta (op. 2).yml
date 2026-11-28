@@ -1,0 +1,54 @@
+info:
+  name: Abrir propuesta (op. 2)
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/change-requests"
+  headers:
+    - name: Idempotency-Key
+      value: "{{changeRequestId}}"
+  body:
+    type: multipart-form
+    data:
+      - name: changeRequestId
+        type: text
+        value: "{{changeRequestId}}"
+      - name: originals
+        type: file
+        value: []
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("changeRequestId")) {
+            bru.setVar("changeRequestId", bru.interpolate("{{$guid}}"));
+        }
+    - type: after-response
+      code: |-
+        test("201 Creado", () => expect(res.getStatus()).to.equal(201));
+        if (res.getStatus() === 201) {
+            const body = res.getBody();
+            test("Parte de la baseline", () => {
+                expect(body.changeRequestId).to.eql(bru.getVar("changeRequestId"));
+                expect(body.baseModificationId).to.match(/^[0-9a-f]{40}$/);
+            });
+            bru.setVar("modificationId", body.modification.modificationId);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Abre una propuesta desde la baseline actual con su primera modificación. Solo puede haber una propuesta activa por proyecto: si ya hay una, responde 409 `ACTIVE_CHANGE_REQUEST_EXISTS` sin convertir nada.
+
+  Elige tu archivo en la pestaña Body (campo originals): un .docx suelto o el .zip de un proyecto LaTeX.
+
+  La `Idempotency-Key` es el `changeRequestId`.

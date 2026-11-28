@@ -1,0 +1,7 @@
+info:
+  name: Utilidades (fuera del contrato)
+  type: folder
+  seq: 6
+
+request:
+  auth: inherit

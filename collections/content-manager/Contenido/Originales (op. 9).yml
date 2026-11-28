@@ -1,0 +1,25 @@
+info:
+  name: Originales (op. 9)
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/modifications/{{modificationId}}/originals"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("200", () => expect(res.getStatus()).to.equal(200));
+        test("Es un adjunto", () => expect(res.getHeader("Content-Disposition")).to.include("attachment"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "El archivo tal como lo subió el autor (el `.docx` o el `.zip`), con su tipo y `Content-Disposition: attachment` con el nombre normalizado. Para guardarlo, descarga la respuesta como archivo desde el panel de respuesta."

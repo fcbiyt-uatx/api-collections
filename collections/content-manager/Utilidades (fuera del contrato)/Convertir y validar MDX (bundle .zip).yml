@@ -1,0 +1,28 @@
+info:
+  name: Convertir y validar MDX (bundle .zip)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/internal/convert?output=bundle"
+  params:
+    - name: output
+      value: bundle
+      type: query
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value: []
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Igual, pero devuelve un `.zip` con `<nombre>.mdx`, `media/`, `advertencias.txt` y `validacion.txt`. Descarga la respuesta como archivo desde el panel de respuesta.

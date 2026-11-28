@@ -1,0 +1,26 @@
+info:
+  name: "Baseline: originales de main (extensión)"
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/baseline/originals"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("200", () => expect(res.getStatus()).to.equal(200));
+        test("Es un adjunto", () => expect(res.getHeader("Content-Disposition")).to.include("attachment"));
+        test("Se revalida", () => expect(res.getHeader("Cache-Control")).to.include("no-cache"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "El archivo original de la **baseline** (el `.docx` o el `.zip` aprobados, el de `main`), sin conocer su `modificationId`. Mismos encabezados que el MDX de la baseline (`X-Modification-Id`, `ETag`, `no-cache`) más `Content-Disposition: attachment`. Para guardarlo, descarga la respuesta como archivo desde el panel de respuesta. **Extensión al contrato v0.2.**"

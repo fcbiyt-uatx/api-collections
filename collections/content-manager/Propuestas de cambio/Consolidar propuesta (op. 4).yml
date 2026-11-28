@@ -1,0 +1,36 @@
+info:
+  name: Consolidar propuesta (op. 4)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/change-requests/{{changeRequestId}}/consolidation"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("200 o conflicto esperado", () => expect([200, 409]).to.include(res.getStatus()));
+        if (res.getStatus() === 200) {
+            const body = res.getBody();
+            test("Devuelve la nueva baseline", () => expect(body.baselineModificationId).to.match(/^[0-9a-f]{40}$/));
+            bru.setVar("baselineModificationId", body.baselineModificationId);
+            bru.setVar("modificationId", body.baselineModificationId);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Integra la última carga de la propuesta a la baseline por avance rápido (historial lineal, sin commit de fusión). **Puede tardar hasta ~30 s** porque GitLab necesita ~10 s para marcarla fusionable.
+
+  - 200 con `baselineModificationId` (el mismo id de la última carga). Repetir la llamada devuelve lo mismo.
+  - 409 `BASELINE_CHANGED` si `main` avanzó desde que se abrió la propuesta.
+  - 409 `REQUEST_IN_PROGRESS` (con `Retry-After`) si GitLab sigue revisando: reintenta.
+  No lleva `Idempotency-Key`.

@@ -1,0 +1,16 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Archivos de prueba que se adjuntan a las peticiones
+*.docx
+*.zip
+*.pdf
+
+# Dependencias, reportes y archivos del sistema
+node_modules/
+reports/
+*.log
+.DS_Store
+Thumbs.db

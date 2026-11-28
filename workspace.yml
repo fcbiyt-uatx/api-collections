@@ -1,0 +1,12 @@
+opencollection: 1.0.0
+info:
+  name: "FCBIyT APIs"
+  type: workspace
+
+collections:
+  - name: "ThesisFlow · Content Manager (Módulo 2, contrato v0.2)"
+    path: "collections/content-manager"
+
+specs:
+
+docs: ''

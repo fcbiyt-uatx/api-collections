@@ -1,0 +1,26 @@
+info:
+  name: Imagen (op. 7)
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/media/{{mediaName}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("200", () => expect(res.getStatus()).to.equal(200));
+        test("Es una imagen", () => expect(res.getHeader("Content-Type")).to.match(/^image\//));
+        test("Aislada", () => expect(res.getHeader("X-Content-Type-Options")).to.eql("nosniff"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Una imagen del proyecto por su nombre (el hash de su contenido). Se busca en la baseline y, si no está, en la propuesta activa. Trae `ETag` igual al nombre, caché inmutable y los encabezados que aíslan los SVG.
