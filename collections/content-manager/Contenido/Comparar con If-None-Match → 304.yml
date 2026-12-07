@@ -1,0 +1,33 @@
+info:
+  name: Comparar con If-None-Match → 304
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/comparisons?from={{baseModificationId}}&to={{modificationId}}"
+  params:
+    - name: from
+      value: "{{baseModificationId}}"
+      type: query
+    - name: to
+      value: "{{modificationId}}"
+      type: query
+  headers:
+    - name: If-None-Match
+      value: "{{comparisonEtag}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: test("304 No modificado", () => expect(res.getStatus()).to.equal(304));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "Ejecuta antes **Comparar modificaciones**, que guarda su `ETag`. Con el mismo par y la misma versión del comparador responde 304 sin cuerpo."

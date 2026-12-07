@@ -1,0 +1,38 @@
+info:
+  name: Comparador directo (compare-documents)
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{processorUrl}}/compare-documents/"
+  body:
+    type: json
+    data: |-
+      {
+        "path": "tesis.mdx",
+        "base": "# <a id=\"uno\"></a>1 Uno\n\nUn párrafo con una palabra clave.\n",
+        "current": "# <a id=\"uno\"></a>1 Uno\n\nUn párrafo con una palabra principal.\n"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("200", () => expect(res.getStatus()).to.equal(200));
+        if (res.getStatus() === 200) {
+            test("Un solo bloque modificado", () => {
+                expect(res.getBody().changes).to.have.lengthOf(1);
+                expect(res.getBody().changes[0].change).to.eql("modified");
+            });
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Compara dos MDX escritos en el cuerpo, sin pasar por el backend ni GitLab. Sirve para ver cómo trata el comparador un cambio concreto.

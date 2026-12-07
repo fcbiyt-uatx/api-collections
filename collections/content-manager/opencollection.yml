@@ -16,9 +16,9 @@ docs:
 
     **Entorno:** selecciona `local` antes de enviar peticiones; define `baseUrl` (backend, 8080) y `processorUrl` (procesador, 8000).
 
-    **Ids:** las peticiones rellenan solas `projectId`, `changeRequestId`, `iterationId`, `modificationId`, `baselineModificationId` y `mediaName` como variables temporales (runtime). Viven en memoria, se pierden al cerrar Bruno y no ensucian el repositorio. Para empezar de cero usa las peticiones de la carpeta «Ayudas».
+    **Ids:** las peticiones rellenan solas `projectId`, `changeRequestId`, `iterationId`, `modificationId`, `baseModificationId`, `baselineModificationId` y `mediaName` como variables temporales (runtime). Viven en memoria, se pierden al cerrar Bruno y no ensucian el repositorio. Para empezar de cero usa las peticiones de la carpeta «Ayudas».
 
-    **Notas:** Consolidar puede tardar hasta ~30 s (GitLab tarda unos 10 s en marcar la propuesta como fusionable): si la petición se corta, revisa que el timeout de la petición (pestaña Settings) y el de las preferencias de Bruno no sean menores. Solo puede haber UNA propuesta activa por proyecto en el MVP. La operación 8 (comparar) y el PDF no están implementados todavía.
+    **Notas:** Consolidar puede tardar hasta ~30 s (GitLab tarda unos 10 s en marcar la propuesta como fusionable): si la petición se corta, revisa que el timeout de la petición (pestaña Settings) y el de las preferencias de Bruno no sean menores. Solo puede haber UNA propuesta activa por proyecto en el MVP. La operación 8 (comparar) entrega una matriz de cambios **provisional**; el PDF no está implementado todavía.
   type: text/markdown
 bundled: false
 extensions:

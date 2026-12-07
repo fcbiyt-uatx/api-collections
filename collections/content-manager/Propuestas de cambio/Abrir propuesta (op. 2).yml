@@ -37,6 +37,7 @@ runtime:
                 expect(body.baseModificationId).to.match(/^[0-9a-f]{40}$/);
             });
             bru.setVar("modificationId", body.modification.modificationId);
+            bru.setVar("baseModificationId", body.baseModificationId);
         }
 
 settings:

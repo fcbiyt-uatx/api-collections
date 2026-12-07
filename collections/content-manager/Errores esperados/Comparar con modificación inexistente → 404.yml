@@ -1,0 +1,34 @@
+info:
+  name: Comparar con modificación inexistente → 404
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/comparisons?from={{modificationId}}&to=0000000000000000000000000000000000000000"
+  params:
+    - name: from
+      value: "{{modificationId}}"
+      type: query
+    - name: to
+      value: "0000000000000000000000000000000000000000"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("404 MODIFICATION_NOT_FOUND", () => {
+            expect(res.getStatus()).to.equal(404);
+            expect(res.getBody().code).to.eql("MODIFICATION_NOT_FOUND");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Si una de las dos modificaciones no existe, responde 404 `MODIFICATION_NOT_FOUND` y no compara nada.
