@@ -16,6 +16,8 @@ runtime:
         bru.deleteVar("changeRequestId");
         bru.deleteVar("modificationId");
         bru.deleteVar("baselineModificationId");
+        bru.deleteVar("baseModificationId");
+        bru.deleteVar("comparisonEtag");
         bru.deleteVar("mediaName");
 
 settings:

@@ -1,0 +1,58 @@
+info:
+  name: Comparar modificaciones (op. 8, provisional)
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/comparisons?from={{baseModificationId}}&to={{modificationId}}"
+  params:
+    - name: from
+      value: "{{baseModificationId}}"
+      type: query
+    - name: to
+      value: "{{modificationId}}"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("200", () => expect(res.getStatus()).to.equal(200));
+        if (res.getStatus() === 200) {
+            const body = res.getBody();
+            test("Forma del contrato: from, to y changes", () => {
+                expect(body.from).to.eql(bru.getVar("baseModificationId") || bru.getEnvVar("baseModificationId"));
+                expect(body.to).to.eql(bru.getVar("modificationId") || bru.getEnvVar("modificationId"));
+                expect(body.changes).to.be.an("array");
+            });
+            test("Cada cambio dice qué pasó y en qué líneas", () => {
+                body.changes.forEach((change) => {
+                    expect(["modified", "added", "removed"]).to.include(change.change);
+                    expect((change.current || change.base).line).to.be.a("number");
+                });
+            });
+            test("Trae el documento y la versión del comparador", () => {
+                expect(body.document.path).to.be.a("string");
+                expect(body.engine).to.be.a("string");
+            });
+            test("Se revalida con ETag", () => expect(res.getHeader("Cache-Control")).to.include("no-cache"));
+            bru.setVar("comparisonEtag", res.getHeader("ETag"));
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Matriz de cambios **provisional** entre dos modificaciones: de `from` (la base de la propuesta, `baseModificationId`) a `to` (la última carga, `modificationId`). La calcula el procesador con el mismo comparador del visor del Módulo 1.
+
+  - `changes`: solo los bloques que cambiaron. `change` es `modified`, `added` o `removed`; `base` y `current` son las líneas en cada versión; `section` es la ruta de títulos; `inline` trae el contenido marcado con `ins` y `del`.
+  - `engine`: versión del comparador. `stats`: totales por tipo.
+  - Errores: 404 `MODIFICATION_NOT_FOUND`, 422 `COMPARISON_FAILED` (un MDX no se puede leer), 503 `DEPENDENCY_UNAVAILABLE` (procesador apagado).
+
+  Antes: **Crear proyecto → Abrir propuesta** con archivos distintos. La estructura de la matriz definitiva (#21) sigue pendiente.
